@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Trampolin-Physik" />
+  <title>Trampolin-Energieumwandlung – Physik-Labor (9. Klasse)</title>
+  <style>
+:root {
+  --bg: #0b1120;
+  --panel: #111827;
+  --card: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-strong: #0284c7;
+  --purple: #a855f7;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button, select, input {
+  touch-action: manipulation;
+}
+
+#chartCanvas {
+  touch-action: none;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.preset-bar, .playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: #273549;
+  border-color: #475569;
+}
+
+.btn-primary {
+  background: var(--accent-strong);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #0369a1;
+}
+
+.btn-purple {
+  background: rgba(168, 85, 247, 0.25);
+  border-color: var(--purple);
+  color: #f3e8ff;
+  width: 100%;
+  padding: 8px 12px;
+}
+
+.btn-purple.active, .btn-purple:active {
+  background: var(--purple);
+  color: #ffffff;
+}
+
+.btn-sm {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.preset-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-btn:hover {
+  color: var(--text);
+  border-color: #64748b;
+}
+
+.preset-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+
+.speed-control, .toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px 8px;
+}
+
+.speed-control select {
+  background: transparent;
+  color: var(--text);
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.speed-control select option {
+  background: var(--panel);
+}
+
+.toggle-chip {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Main 3-Column Dashboard */
+.dashboard {
+  display: grid;
+  grid-template-columns: 38% 34% 28%;
+  gap: 10px;
+  padding: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+  flex-shrink: 0;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Left: Scene */
+.phase-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.scene-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+}
+
+.scene-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.key-toast {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.key-toast.hidden {
+  display: none;
+}
+
+.key-toast-title {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.key-toast-body {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: #0f172a;
+  flex-shrink: 0;
+}
+
+.tele-item {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.tele-item span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.tele-item strong {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.manual-push-wrap {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: #0f172a;
+}
+
+.manual-push-wrap.hidden {
+  display: none;
+}
+
+/* Middle: Analysis */
+.analysis-panel {
+  background: transparent;
+  border: none;
+  gap: 10px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.segmented {
+  display: inline-flex;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* Energy Bars */
+.energy-bars {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ebar-row {
+  display: grid;
+  grid-template-columns: 108px 1fr 94px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.ebar-label {
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ebar-track {
+  height: 12px;
+  background: #0f172a;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.ebar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.04s linear;
+}
+
+.ebar-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.energy-stacked {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.energy-stacked.hidden, .energy-bars.hidden {
+  display: none;
+}
+
+.stacked-track {
+  height: 24px;
+  background: #0f172a;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  border: 1px solid var(--border);
+}
+
+.stacked-seg {
+  height: 100%;
+  transition: width 0.04s linear;
+}
+
+.stacked-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.balance-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-top: 1px solid rgba(51, 65, 85, 0.7);
+  background: #0f172a;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.balance-row strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Live Formula Box */
+.formula-card summary {
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+.formula-box {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 11px;
+  color: #cbd5e1;
+  background: #0f172a;
+}
+
+.formula-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+/* Chart Card */
+.chart-card {
+  flex: 1;
+  min-height: 190px;
+}
+
+.chart-canvas-wrap {
+  flex: 1;
+  min-height: 150px;
+  position: relative;
+}
+
+.chart-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Right Column: Parameters */
+.params-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.param-group {
+  background: #0f172a;
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.param-group h3, .param-group summary {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.param-group summary {
+  margin-bottom: 0;
+}
+
+.param-group[open] summary {
+  margin-bottom: 8px;
+}
+
+.param-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.param-item:last-child {
+  margin-bottom: 0;
+}
+
+.param-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.param-top label {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.param-sym {
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.param-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.param-num {
+  width: 68px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 11.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.param-unit {
+  font-size: 10.5px;
+  color: var(--muted);
+  min-width: 34px;
+}
+
+.param-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chip-btn {
+  background: var(--card);
+  color: #cbd5e1;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.control-row label {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.control-row select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.checkbox-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .btn, .preset-btn, .seg-btn, .chip-btn, .speed-control, .toggle-chip {
+    min-height: 36px;
+  }
+  .param-slider {
+    height: 28px;
+  }
+  .param-num {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .control-row select {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .checkbox-list input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 1080px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+  }
+  .dashboard {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .scene-canvas-wrap {
+    height: 380px;
+  }
+  .chart-canvas-wrap {
+    height: 230px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Trampolin-Energieumwandlung</h1>
+      <span class="badge">Physik-Labor · 9. Klasse</span>
+    </div>
+
+    <div class="preset-bar" id="presetBar" role="group" aria-label="Presets"></div>
+
+    <div class="playback-bar">
+      <button id="btnPlayPause" class="btn btn-primary" title="Start / Pause (Leertaste)">▶ Start</button>
+      <button id="btnStep" class="btn" title="Einzelschritt (+0,01 s)">⏭ Schritt</button>
+      <button id="btnReset" class="btn" title="Zurücksetzen">↺ Reset</button>
+      <label class="speed-control" title="Simulationsgeschwindigkeit">
+        <span>Tempo</span>
+        <select id="speedSelect">
+          <option value="0.1">0,1×</option>
+          <option value="0.25">0,25×</option>
+          <option value="0.5">0,5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <label class="toggle-chip" title="Pausiert automatisch am höchsten Punkt, beim Aufprall, im Kräftegleichgewicht (v_max) und am tiefsten Punkt">
+        <input type="checkbox" id="chkAutoStop" />
+        <span>Auto-Stopp</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- Left Column: 2D Scene -->
+    <section class="panel scene-panel">
+      <div class="panel-header">
+        <h2>Trampolin-Szene</h2>
+        <span id="phaseBadge" class="phase-badge">Bereit</span>
+      </div>
+
+      <div class="scene-canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div id="keyEventToast" class="key-toast hidden" role="status">
+          <div class="key-toast-title" id="keyEventTitle"></div>
+          <div class="key-toast-body" id="keyEventBody"></div>
+          <button id="btnContinueKey" class="btn btn-primary btn-sm">▶ Weiter</button>
+        </div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-item"><span>t</span><strong id="valT">0,00 s</strong></div>
+        <div class="tele-item"><span>y (über Tuch)</span><strong id="valY">2,50 m</strong></div>
+        <div class="tele-item"><span>v</span><strong id="valV">0,00 m/s</strong></div>
+        <div class="tele-item"><span>a</span><strong id="valA">-9,81 m/s²</strong></div>
+        <div class="tele-item"><span>Einsinktiefe s</span><strong id="valS">0,00 m</strong></div>
+        <div class="tele-item"><span>F_res</span><strong id="valFres">-589 N</strong></div>
+      </div>
+
+      <div id="manualPushWrap" class="manual-push-wrap hidden">
+        <button id="btnManualPush" class="btn btn-purple">⬆ Aktiv abdrücken (Leertaste halten beim Hochfedern)</button>
+      </div>
+    </section>
+
+    <!-- Middle Column: Energy Bars, Live Formulas, Charts -->
+    <section class="panel analysis-panel">
+      <div class="card energy-card">
+        <div class="panel-header">
+          <h2>Energieverteilung</h2>
+          <div class="segmented" role="group" aria-label="Balkendarstellung">
+            <button id="btnBarsSingle" class="seg-btn active">Einzelbalken</button>
+            <button id="btnBarsStacked" class="seg-btn">Gestapelt</button>
+          </div>
+        </div>
+
+        <div id="energySingleView" class="energy-bars"></div>
+
+        <div id="energyStackedView" class="energy-stacked hidden">
+          <div class="stacked-track" id="stackedTrack"></div>
+          <div class="stacked-legend" id="stackedLegend"></div>
+        </div>
+
+        <div class="balance-row">
+          <span>Energiebilanz (E<sub>ges</sub> = E<sub>mech</sub> + E<sub>therm</sub> − E<sub>chem</sub>):</span>
+          <strong id="valBalance">0 J</strong>
+        </div>
+      </div>
+
+      <details class="card formula-card" open>
+        <summary>Live-Formeln (eingesetzte Werte)</summary>
+        <div id="formulaBox" class="formula-box"></div>
+      </details>
+
+      <div class="card chart-card">
+        <div class="panel-header">
+          <h2>Messdiagramm</h2>
+          <div class="segmented" id="chartTabs" role="tablist">
+            <button class="seg-btn active" data-mode="Et">E(t)</button>
+            <button class="seg-btn" data-mode="Ey">E(y)</button>
+            <button class="seg-btn" data-mode="yv">y &amp; v</button>
+            <button class="seg-btn" data-mode="Fs">F(s)</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Parameters -->
+    <aside class="panel params-panel">
+      <div class="panel-header">
+        <h2>Parameter</h2>
+        <span class="hint">Regler oder exakte Zahl</span>
+      </div>
+
+      <div class="params-scroll">
+        <div class="param-group">
+          <h3>Basis (9. Klasse)</h3>
+          <div id="groupBasis"></div>
+        </div>
+
+        <details class="param-group">
+          <summary>Aerodynamik (Luftwiderstand)</summary>
+          <div id="groupAero"></div>
+          <div class="quick-row">
+            <span>Luftdichte ρ:</span>
+            <button class="chip-btn" data-set-param="rho" data-val="0">Vakuum (0)</button>
+            <button class="chip-btn" data-set-param="rho" data-val="0.91">Zugspitze (0,91)</button>
+            <button class="chip-btn" data-set-param="rho" data-val="1.225">Meer (1,225)</button>
+          </div>
+        </details>
+
+        <details class="param-group">
+          <summary>Trampolin-Mechanik (Detail)</summary>
+          <div id="groupMat"></div>
+        </details>
+
+        <details class="param-group">
+          <summary>Umgebung (Gravitation g)</summary>
+          <div id="groupEnv"></div>
+          <div class="quick-row">
+            <span>Ortsfaktor g:</span>
+            <button class="chip-btn" data-set-param="g" data-val="1.62">Mond</button>
+            <button class="chip-btn" data-set-param="g" data-val="3.72">Mars</button>
+            <button class="chip-btn" data-set-param="g" data-val="9.81">Erde</button>
+            <button class="chip-btn" data-set-param="g" data-val="24.79">Jupiter</button>
+          </div>
+        </details>
+
+        <details class="param-group">
+          <summary>Aktives Springen (Muskelarbeit E<sub>chem</sub>)</summary>
+          <div class="control-row">
+            <label for="pushModeSelect">Modus</label>
+            <select id="pushModeSelect">
+              <option value="passive">Passiv (nur fallen &amp; ausschwingen)</option>
+              <option value="manual">Manuell (Leertaste / Button)</option>
+              <option value="auto">Automatisch (jeder Absprung)</option>
+            </select>
+          </div>
+          <div id="groupActive"></div>
+        </details>
+
+        <details class="param-group" open>
+          <summary>Bezugsniveau &amp; Darstellung</summary>
+          <div class="control-row">
+            <label for="refLevelSelect">Nullniveau für E<sub>pot</sub></label>
+            <select id="refLevelSelect">
+              <option value="ground">Boden (h ≥ 0)</option>
+              <option value="mat">Tuch-Ruhelage (y = 0)</option>
+            </select>
+          </div>
+          <div class="checkbox-list">
+            <label><input type="checkbox" id="chkForces" checked /> Kraftvektoren (F<sub>G</sub>, F<sub>Spann</sub>, F<sub>L</sub>, F<sub>Dämpf</sub>, F<sub>res</sub>)</label>
+            <label><input type="checkbox" id="chkVelocity" checked /> Geschwindigkeitsvektor v</label>
+            <label><input type="checkbox" id="chkKeyPoints" checked /> Schlüsselpunkte (h<sub>max</sub>, Gleichgewicht, s<sub>max</sub>)</label>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+(function (root) {
+  'use strict';
+
+  const COLORS = {
+    pot: '#38bdf8',       // Sky blue – Lageenergie
+    kin: '#22c55e',       // Emerald – Bewegungsenergie
+    spann: '#f59e0b',     // Amber – Spannenergie
+    thermAir: '#fb7185',  // Rose – Wärme durch Luftwiderstand
+    thermMat: '#ef4444',  // Red – Wärme durch Tuch-/Federreibung
+    chem: '#a855f7',      // Purple – Muskelenergie (E_chem)
+    total: '#e2e8f0',     // Light slate – Gesamtenergie-Bilanz
+    velocity: '#34d399',  // Green – Geschwindigkeit v
+    F_G: '#60a5fa',       // Blue – Gewichtskraft
+    F_spann: '#fbbf24',   // Amber – Rückstellkraft
+    F_L: '#fb7185',       // Rose – Luftwiderstand
+    F_damp: '#f87171',    // Red – Dämpfung/Reibung
+    F_muscle: '#c084fc',  // Purple – Muskelkraft
+    F_res: '#ffffff'      // White – Resultierende Kraft
+  };
+
+  const DEFAULT_PARAMS = {
+    m: 60,
+    h0: 2.5,
+    v0: 0,
+    D: 2500,
+    cw: 1.0,
+    c: 45,
+    A: 0.5,
+    rho: 1.225,
+    k3: 800,
+    FR0: 15,
+    mMat: 3,
+    HFrame: 1.5,
+    g: 9.81,
+    pushMode: 'passive', // 'passive' | 'manual' | 'auto'
+    FMuscle: 600,
+    refLevel: 'ground'   // 'ground' | 'mat'
+  };
+
+  const PRESETS = [
+    {
+      id: 'ideal',
+      name: 'Ideal (Schulaufgabe)',
+      description: 'Keine Reibung, kein Luftwiderstand, ideales Hooke-Gesetz – exakte mechanische Energieerhaltung.',
+      params: {
+        m: 60,
+        h0: 2.0,
+        v0: 0,
+        D: 2500,
+        cw: 0,
+        c: 0,
+        A: 0.5,
+        rho: 1.225,
+        k3: 0,
+        FR0: 0,
+        mMat: 0,
+        HFrame: 1.5,
+        g: 9.81,
+        pushMode: 'passive',
+        FMuscle: 600,
+        refLevel: 'ground'
+      }
+    },
+    {
+      id: 'realistic',
+      name: 'Realistisch',
+      description: 'Garten-Trampolin mit Luftwiderstand, Tuch-/Federdämpfung, leichter Nichtlinearität und Tuchmasse.',
+      params: {
+        m: 60,
+        h0: 2.5,
+        v0: 0,
+        D: 2500,
+        cw: 1.0,
+        c: 45,
+        A: 0.5,
+        rho: 1.225,
+        k3: 800,
+        FR0: 15,
+        mMat: 3,
+        HFrame: 1.5,
+        g: 9.81,
+        pushMode: 'passive',
+        FMuscle: 600,
+        refLevel: 'ground'
+      }
+    },
+    {
+      id: 'realistic-active',
+      name: 'Realistisch + Aktiv',
+      description: 'Realistisches Trampolin mit aktivem Abdrücken (chemische Muskelenergie gleicht Verluste aus).',
+      params: {
+        m: 60,
+        h0: 2.0,
+        v0: 0,
+        D: 2500,
+        cw: 1.0,
+        c: 45,
+        A: 0.5,
+        rho: 1.225,
+        k3: 800,
+        FR0: 15,
+        mMat: 3,
+        HFrame: 1.5,
+        g: 9.81,
+        pushMode: 'auto',
+        FMuscle: 700,
+        refLevel: 'ground'
+      }
+    },
+    {
+      id: 'vacuum',
+      name: 'Vakuum (nur Tuchreibung)',
+      description: 'Kein Luftwiderstand (ρ = 0), aber Tuch- und Federdämpfung aktiv – isoliert die innere Reibung.',
+      params: {
+        m: 60,
+        h0: 2.5,
+        v0: 0,
+        D: 2500,
+        cw: 1.0,
+        c: 60,
+        A: 0.5,
+        rho: 0,
+        k3: 0,
+        FR0: 20,
+        mMat: 2,
+        HFrame: 1.5,
+        g: 9.81,
+        pushMode: 'passive',
+        FMuscle: 600,
+        refLevel: 'ground'
+      }
+    },
+    {
+      id: 'moon',
+      name: 'Mond (g = 1,62)',
+      description: 'Springen auf dem Mond bei geringer Gravitation und im Vakuum.',
+      params: {
+        m: 60,
+        h0: 2.0,
+        v0: 0,
+        D: 2500,
+        cw: 0,
+        c: 20,
+        A: 0.5,
+        rho: 0,
+        k3: 0,
+        FR0: 5,
+        mMat: 0,
+        HFrame: 1.5,
+        g: 1.62,
+        pushMode: 'passive',
+        FMuscle: 600,
+        refLevel: 'ground'
+      }
+    }
+  ];
+
+  const PARAM_META = {
+    m: { label: 'Masse des Springers', symbol: 'm', unit: 'kg', min: 10, max: 150, step: 1, group: 'basis', resetOnChange: false },
+    h0: { label: 'Starthöhe über Tuch', symbol: 'h₀', unit: 'm', min: 0, max: 10, step: 0.1, group: 'basis', resetOnChange: true },
+    v0: { label: 'Startgeschwindigkeit', symbol: 'v₀', unit: 'm/s', min: -10, max: 10, step: 0.1, group: 'basis', resetOnChange: true },
+    D: { label: 'Federkonstante', symbol: 'D', unit: 'N/m', min: 500, max: 10000, step: 50, group: 'basis', resetOnChange: false },
+    cw: { label: 'Luftwiderstandsbeiwert', symbol: 'c_w', unit: '', min: 0, max: 2.0, step: 0.05, group: 'basis', resetOnChange: false },
+    c: { label: 'Tuch-/Federdämpfung', symbol: 'c', unit: 'N·s/m', min: 0, max: 400, step: 5, group: 'basis', resetOnChange: false },
+
+    A: { label: 'Querschnittsfläche', symbol: 'A', unit: 'm²', min: 0.1, max: 2.0, step: 0.05, group: 'aero', resetOnChange: false },
+    rho: { label: 'Luftdichte', symbol: 'ρ', unit: 'kg/m³', min: 0, max: 2.5, step: 0.025, group: 'aero', resetOnChange: false },
+
+    k3: { label: 'Nichtlinearität (Tuch)', symbol: 'k₃', unit: 'N/m³', min: 0, max: 5000, step: 50, group: 'mat', resetOnChange: false },
+    FR0: { label: 'Innere Reibungskraft', symbol: 'F_R0', unit: 'N', min: 0, max: 150, step: 1, group: 'mat', resetOnChange: false },
+    mMat: { label: 'Effektive Tuchmasse', symbol: 'm_Tuch', unit: 'kg', min: 0, max: 15, step: 0.5, group: 'mat', resetOnChange: false },
+    HFrame: { label: 'Rahmenhöhe über Boden', symbol: 'H', unit: 'm', min: 0.8, max: 3.0, step: 0.1, group: 'mat', resetOnChange: false },
+
+    g: { label: 'Ortsfaktor (Gravitation)', symbol: 'g', unit: 'm/s²', min: 0.5, max: 25, step: 0.01, group: 'env', resetOnChange: false },
+
+    FMuscle: { label: 'Muskelkraft (Abstoß)', symbol: 'F_Muskel', unit: 'N', min: 0, max: 2000, step: 25, group: 'active', resetOnChange: false }
+  };
+
+  const exported = { COLORS, DEFAULT_PARAMS, PRESETS, PARAM_META };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  } else {
+    root.TrampolinSim = Object.assign(root.TrampolinSim || {}, exported);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+(function (root) {
+  'use strict';
+
+  const DT = 0.001; // 1 ms fixed RK4 substep
+
+  function getDefaultParams() {
+    if (typeof module !== 'undefined' && module.exports) {
+      return require('./presets.js').DEFAULT_PARAMS;
+    }
+    return (root.TrampolinSim && root.TrampolinSim.DEFAULT_PARAMS) || {};
+  }
+
+  class TrampolinEngine {
+    constructor(params) {
+      this.params = Object.assign({}, getDefaultParams(), params || {});
+      this.reset(this.params);
+    }
+
+    reset(newParams) {
+      if (newParams) {
+        this.params = Object.assign({}, this.params, newParams);
+      }
+      const p = this.params;
+      this.t = 0;
+      this.y = p.h0;
+      this.v = p.v0;
+      this.inContact = this.y < 0 || (this.y === 0 && this.v <= 0);
+      this.hitFloor = false;
+
+      this.E_therm_air = 0;
+      this.E_therm_mat = 0;
+      this.E_chem = 0;
+
+      this.maxHeight = Math.max(0, this.y);
+      this.maxDepth = Math.max(0, -this.y);
+      this.lastKeyEventType = null;
+      this.lastKeyEventTime = -1;
+
+      const initSnap = this._computeSnapshot(false);
+      this.E_start = initSnap.E_mech;
+      return this._computeSnapshot(false);
+    }
+
+    setParams(partialParams) {
+      const before = this._computeSnapshot(false);
+      this.params = Object.assign({}, this.params, partialParams);
+      const after = this._computeSnapshot(false);
+      // Adjust E_start by any instantaneous mechanical energy shift caused by user parameter edits
+      this.E_start += after.E_mech - before.E_mech;
+      return this._computeSnapshot(false);
+    }
+
+    _heightForPotential(y) {
+      return this.params.refLevel === 'mat' ? y : y + this.params.HFrame;
+    }
+
+    _springForce(s) {
+      if (s <= 0) return 0;
+      const p = this.params;
+      return p.D * s + p.k3 * s * s * s;
+    }
+
+    _springEnergy(s) {
+      if (s <= 0) return 0;
+      const p = this.params;
+      return 0.5 * p.D * s * s + 0.25 * p.k3 * s * s * s * s;
+    }
+
+    _equilibriumDepth() {
+      const p = this.params;
+      const mg = p.m * p.g;
+      if (p.k3 <= 0) {
+        return mg / p.D;
+      }
+      // Solve D*s + k3*s^3 = m*g via Newton-Raphson
+      let s = mg / p.D;
+      for (let i = 0; i < 12; i++) {
+        const f = p.D * s + p.k3 * s * s * s - mg;
+        const df = p.D + 3 * p.k3 * s * s;
+        s -= f / df;
+      }
+      return Math.max(0, s);
+    }
+
+    _evalDerivatives(y, v, inContact, manualPush) {
+      const p = this.params;
+      const s = inContact ? Math.max(0, -y) : 0;
+      const F_G = -p.m * p.g;
+      const F_spann = inContact ? this._springForce(s) : 0;
+      const F_L = -0.5 * p.cw * p.rho * p.A * v * Math.abs(v);
+
+      let F_damp = 0;
+      if (inContact && s > 0) {
+        const F_damp_raw = -p.c * v - p.FR0 * Math.tanh(v / 0.02);
+        F_damp = Math.max(-F_spann, F_damp_raw);
+      }
+
+      let F_muscle = 0;
+      if (
+        inContact &&
+        s > 0 &&
+        v >= 0 &&
+        (p.pushMode === 'auto' || (p.pushMode === 'manual' && manualPush))
+      ) {
+        F_muscle = p.FMuscle;
+      }
+
+      const F_res = F_G + F_spann + F_L + F_damp + F_muscle;
+      const m_eff = inContact ? p.m + p.mMat : p.m;
+      const a = F_res / m_eff;
+
+      const dE_air = Math.max(0, -F_L * v);
+      const dE_mat = Math.max(0, -F_damp * v);
+      const dE_chem = Math.max(0, F_muscle * v);
+
+      return {
+        dy: v,
+        dv: a,
+        dE_air,
+        dE_mat,
+        dE_chem,
+        forces: { F_G, F_spann, F_L, F_damp, F_muscle, F_res },
+        m_eff
+      };
+    }
+
+    _rk4Substep(dt, inContact, manualPush) {
+      const y0 = this.y;
+      const v0 = this.v;
+
+      const k1 = this._evalDerivatives(y0, v0, inContact, manualPush);
+      const k2 = this._evalDerivatives(y0 + 0.5 * dt * k1.dy, v0 + 0.5 * dt * k1.dv, inContact, manualPush);
+      const k3 = this._evalDerivatives(y0 + 0.5 * dt * k2.dy, v0 + 0.5 * dt * k2.dv, inContact, manualPush);
+      const k4 = this._evalDerivatives(y0 + dt * k3.dy, v0 + dt * k3.dv, inContact, manualPush);
+
+      return {
+        y: y0 + (dt / 6) * (k1.dy + 2 * k2.dy + 2 * k3.dy + k4.dy),
+        v: v0 + (dt / 6) * (k1.dv + 2 * k2.dv + 2 * k3.dv + k4.dv),
+        dE_air: (dt / 6) * (k1.dE_air + 2 * k2.dE_air + 2 * k3.dE_air + k4.dE_air),
+        dE_mat: (dt / 6) * (k1.dE_mat + 2 * k2.dE_mat + 2 * k3.dE_mat + k4.dE_mat),
+        dE_chem: (dt / 6) * (k1.dE_chem + 2 * k2.dE_chem + 2 * k3.dE_chem + k4.dE_chem)
+      };
+    }
+
+    _findCrossingFraction(dt, targetY, inContact, manualPush) {
+      let lo = 0;
+      let hi = dt;
+      const yStart = this.y - targetY;
+      for (let i = 0; i < 16; i++) {
+        const mid = 0.5 * (lo + hi);
+        const res = this._rk4Substep(mid, inContact, manualPush);
+        const yMid = res.y - targetY;
+        if ((yStart > 0 && yMid > 0) || (yStart < 0 && yMid < 0)) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    _applyMatImpactImpulse() {
+      const p = this.params;
+      if (p.mMat > 0 && this.v < 0) {
+        const vBefore = this.v;
+        const mEff = p.m + p.mMat;
+        this.v = (p.m / mEff) * vBefore;
+        this.E_therm_mat += 0.5 * ((p.m * p.mMat) / mEff) * vBefore * vBefore;
+      }
+    }
+
+    _applyMatLiftoffDissipation() {
+      const p = this.params;
+      if (p.mMat > 0) {
+        this.E_therm_mat += 0.5 * p.mMat * this.v * this.v;
+      }
+    }
+
+    _advanceInContactWithFloor(dt, manualPush, depth) {
+      const p = this.params;
+      const floorY = -p.HFrame;
+      const mEff = p.m + p.mMat;
+      const recDepth = depth || 0;
+
+      // Resting on the floor with net downward force: normal force balances gravity/spring
+      if (this.y <= floorY + 1e-9 && this.v <= 1e-9) {
+        const atRest = this._evalDerivatives(floorY, 0, true, manualPush);
+        if (atRest.dv <= 0) {
+          if (this.v < 0) {
+            this.E_therm_mat += 0.5 * mEff * this.v * this.v;
+          }
+          this.t += dt;
+          this.y = floorY;
+          this.v = 0;
+          this.hitFloor = true;
+          return;
+        }
+      }
+
+      const trial = this._rk4Substep(dt, true, manualPush);
+
+      if (trial.y <= floorY) {
+        const dtFloor = this.y > floorY ? this._findCrossingFraction(dt, floorY, true, manualPush) : 0;
+        if (dtFloor > 1e-12) {
+          const part1 = this._rk4Substep(dtFloor, true, manualPush);
+          this.t += dtFloor;
+          this.y = floorY;
+          this.v = part1.v;
+          this.E_therm_air += part1.dE_air;
+          this.E_therm_mat += part1.dE_mat;
+          this.E_chem += part1.dE_chem;
+        } else {
+          this.y = floorY;
+        }
+
+        this.hitFloor = true;
+        if (this.v < 0) {
+          const vBefore = this.v;
+          const atRest = this._evalDerivatives(floorY, 0, true, manualPush);
+          if (Math.abs(vBefore) < 0.08 && atRest.dv <= 0) {
+            // Settle cleanly onto floor without micro-bounce
+            this.v = 0;
+            this.E_therm_mat += 0.5 * mEff * vBefore * vBefore;
+          } else {
+            const e = 0.2;
+            this.v = -e * vBefore;
+            this.E_therm_mat += 0.5 * mEff * (1 - e * e) * vBefore * vBefore;
+          }
+        }
+
+        const dtRem = dt - dtFloor;
+        if (dtRem > 1e-9 && recDepth < 3) {
+          this._advanceInContactWithFloor(dtRem, manualPush, recDepth + 1);
+        } else if (dtRem > 1e-9) {
+          this.t += dtRem;
+          this.y = floorY;
+          this.E_therm_mat += 0.5 * mEff * this.v * this.v;
+          this.v = 0;
+        }
+      } else {
+        this.t += dt;
+        this.y = trial.y;
+        this.v = trial.v;
+        this.E_therm_air += trial.dE_air;
+        this.E_therm_mat += trial.dE_mat;
+        this.E_chem += trial.dE_chem;
+      }
+    }
+
+    _advanceSingleSubstep(stepDt, manualPush) {
+      const prevY = this.y;
+      const prevV = this.v;
+      const prevA = this._evalDerivatives(prevY, prevV, this.inContact, manualPush).dv;
+      const prevContact = this.inContact;
+
+      let keyEvent = null;
+      const trial = this._rk4Substep(stepDt, this.inContact, manualPush);
+
+      // Check y = 0 downward impact crossing
+      if (!this.inContact && prevY > 0 && trial.y <= 0) {
+        const dt1 = this._findCrossingFraction(stepDt, 0, false, manualPush);
+        const part1 = this._rk4Substep(dt1, false, manualPush);
+        this.t += dt1;
+        this.y = 0;
+        this.v = part1.v;
+        this.E_therm_air += part1.dE_air;
+        this.inContact = true;
+        this._applyMatImpactImpulse();
+
+        keyEvent = this._makeKeyEvent('contact');
+
+        const dt2 = stepDt - dt1;
+        if (dt2 > 1e-9) {
+          this._advanceInContactWithFloor(dt2, manualPush);
+        }
+      } else if (this.inContact && prevY < 0 && trial.y >= 0 && trial.v > 0) {
+        // Upward liftoff crossing
+        const dt1 = this._findCrossingFraction(stepDt, 0, true, manualPush);
+        const part1 = this._rk4Substep(dt1, true, manualPush);
+        this.t += dt1;
+        this.y = 0;
+        this.v = part1.v;
+        this.E_therm_air += part1.dE_air;
+        this.E_therm_mat += part1.dE_mat;
+        this.E_chem += part1.dE_chem;
+        this._applyMatLiftoffDissipation();
+        this.inContact = false;
+
+        const dt2 = stepDt - dt1;
+        if (dt2 > 1e-9) {
+          const part2 = this._rk4Substep(dt2, false, manualPush);
+          this.t += dt2;
+          this.y = part2.y;
+          this.v = part2.v;
+          this.E_therm_air += part2.dE_air;
+        }
+      } else if (this.inContact) {
+        this._advanceInContactWithFloor(stepDt, manualPush);
+        if (this.y > 0 && this.v > 0) {
+          this._applyMatLiftoffDissipation();
+          this.inContact = false;
+        }
+      } else {
+        this.t += stepDt;
+        this.y = trial.y;
+        this.v = trial.v;
+        this.E_therm_air += trial.dE_air;
+
+        if (this.y <= 0 && this.v <= 0) {
+          this.inContact = true;
+          this._applyMatImpactImpulse();
+          if (!prevContact) {
+            keyEvent = this._makeKeyEvent('contact');
+          }
+        }
+      }
+
+      if (this.y > this.maxHeight) this.maxHeight = this.y;
+      if (-this.y > this.maxDepth) this.maxDepth = -this.y;
+
+      const currA = this._evalDerivatives(this.y, this.v, this.inContact, manualPush).dv;
+
+      // Key-event detection (only if not already fired on impact, and past t > 0.01s)
+      if (!keyEvent && this.t > 0.01) {
+        if (this.inContact && prevV < 0 && this.v < 0 && prevA < 0 && currA >= 0) {
+          keyEvent = this._makeKeyEvent('equilibrium');
+        } else if (this.inContact && prevV < 0 && this.v >= 0) {
+          keyEvent = this._makeKeyEvent('bottom');
+        } else if (!this.inContact && prevV > 0 && this.v <= 0 && this.y > 0.02) {
+          keyEvent = this._makeKeyEvent('apex');
+        }
+      }
+
+      if (keyEvent) {
+        if (this.lastKeyEventType === keyEvent.type && this.t - this.lastKeyEventTime < 0.05) {
+          keyEvent = null;
+        } else {
+          this.lastKeyEventType = keyEvent.type;
+          this.lastKeyEventTime = this.t;
+        }
+      }
+
+      return keyEvent;
+    }
+
+    _makeKeyEvent(type) {
+      const s = Math.max(0, -this.y);
+      const map = {
+        apex: {
+          label: 'Höchster Umkehrpunkt',
+          explanation: 'v = 0 m/s → E_kin = 0 J. Die gesamte mechanische Energie liegt als Lageenergie E_pot vor.'
+        },
+        contact: {
+          label: 'Auftreffen auf das Tuch (y = 0)',
+          explanation: 'Das Tuch beginnt sich zu dehnen (s = 0). Achtung: Hier ist v noch NICHT maximal, da F_G noch größer als F_Spann ist!'
+        },
+        equilibrium: {
+          label: 'Kräftegleichgewicht (v_max!)',
+          explanation: 'F_Spann = F_G → a = 0 m/s². Genau hier erreicht der Springer seine maximale Geschwindigkeit v_max und maximale Bewegungsenergie E_kin!'
+        },
+        bottom: {
+          label: 'Tiefster Umkehrpunkt (s_max)',
+          explanation: 'v = 0 m/s → E_kin = 0 J. Die Spannenergie E_spann im Tuch ist maximal.'
+        }
+      };
+      const info = map[type];
+      return {
+        type,
+        label: info.label,
+        explanation: info.explanation,
+        t: this.t,
+        y: this.y,
+        v: this.v,
+        s
+      };
+    }
+
+    step(dtSeconds, options) {
+      const opts = options || {};
+      const manualPush = Boolean(opts.manualPush);
+      const stopOnKeyPoint = Boolean(opts.stopOnKeyPoint);
+
+      let remaining = Math.max(0, dtSeconds);
+      let triggeredEvent = null;
+
+      while (remaining > 1e-9) {
+        const sub = Math.min(DT, remaining);
+        const ev = this._advanceSingleSubstep(sub, manualPush);
+        remaining -= sub;
+        if (ev) {
+          triggeredEvent = ev;
+          if (stopOnKeyPoint) {
+            break;
+          }
+        }
+      }
+
+      return {
+        state: this._computeSnapshot(manualPush),
+        keyEvent: triggeredEvent
+      };
+    }
+
+    _computePhase(a) {
+      if (this.inContact) {
+        if (Math.abs(a) < 0.35 && this.v < -0.1) return 'Kräftegleichgewicht (v_max)';
+        if (this.v < -0.02) return a < 0 ? 'Eintauchen (beschleunigt)' : 'Abbremsen im Tuch';
+        if (this.v > 0.02) return 'Beschleunigen im Tuch';
+        return 'Tiefster Punkt / Ruhe';
+      }
+      if (this.v < -0.02) return 'Freier Fall';
+      if (this.v > 0.02) return 'Steigflug';
+      return 'Höchster Punkt';
+    }
+
+    _computeSnapshot(manualPush) {
+      const p = this.params;
+      const deriv = this._evalDerivatives(this.y, this.v, this.inContact, manualPush);
+      const s = this.inContact ? Math.max(0, -this.y) : 0;
+      const h = this._heightForPotential(this.y);
+      const E_pot = p.m * p.g * h;
+      const E_kin = 0.5 * deriv.m_eff * this.v * this.v;
+      const E_spann = this._springEnergy(s);
+      const E_mech = E_pot + E_kin + E_spann;
+      const E_balance = E_mech + this.E_therm_air + this.E_therm_mat - this.E_chem;
+
+      return {
+        t: this.t,
+        y: this.y,
+        v: this.v,
+        a: deriv.dv,
+        s,
+        h,
+        inContact: this.inContact,
+        hitFloor: this.hitFloor,
+        E_pot,
+        E_kin,
+        E_spann,
+        E_therm_air: this.E_therm_air,
+        E_therm_mat: this.E_therm_mat,
+        E_chem: this.E_chem,
+        E_mech,
+        E_start: this.E_start,
+        E_balance,
+        forces: deriv.forces,
+        phase: this._computePhase(deriv.dv),
+        keyPoints: {
+          maxHeight: this.maxHeight,
+          equilibriumY: -this._equilibriumDepth(),
+          maxDepth: this.maxDepth
+        }
+      };
+    }
+
+    getState() {
+      return this._computeSnapshot(false);
+    }
+  }
+
+  const exported = { TrampolinEngine, DT };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  } else {
+    root.TrampolinSim = Object.assign(root.TrampolinSim || {}, exported);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+(function (root) {
+  'use strict';
+
+  function fmt(num, digits) {
+    return Number(num).toFixed(digits).replace('.', ',');
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === 'function') {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    const radius = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  class SceneRenderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.width = 400;
+      this.height = 500;
+      this.dpr = 1;
+      this.resize();
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      this.dpr = window.devicePixelRatio || 1;
+      this.width = Math.max(260, Math.floor(rect.width || 400));
+      this.height = Math.max(300, Math.floor(rect.height || 500));
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
+
+    _drawArrow(ctx, x1, y1, x2, y2, color, label, labelOffsetX) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+
+      const headLen = Math.min(10, Math.max(6, len * 0.25));
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = labelOffsetX >= 0 ? 'left' : 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x2 + labelOffsetX, y2);
+      }
+      ctx.restore();
+    }
+
+    _drawSpring(ctx, x1, y1, x2, y2, coils, amplitude, color) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 4) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+
+      const lead = Math.min(8, len * 0.15);
+      const bodyLen = len - 2 * lead;
+      ctx.lineTo(x1 + ux * lead, y1 + uy * lead);
+
+      const steps = coils * 2;
+      for (let i = 1; i <= steps; i++) {
+        const frac = i / (steps + 1);
+        const dist = lead + frac * bodyLen;
+        const side = i % 2 === 0 ? -amplitude : amplitude;
+        ctx.lineTo(x1 + ux * dist + nx * side, y1 + uy * dist + ny * side);
+      }
+
+      ctx.lineTo(x2 - ux * lead, y2 - uy * lead);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    _drawJumper(ctx, cx, footY, state, params, colors) {
+      // Scale body gently by mass
+      const massScale = 0.85 + Math.min(0.4, Math.max(0, (params.m - 30) / 180));
+      const crouch = state.inContact ? Math.min(1, state.s / 0.8) : 0;
+      const legH = (34 - crouch * 13) * massScale;
+      const kneeOut = (4 + crouch * 13) * massScale;
+      const torsoH = 30 * massScale;
+      const headR = 9 * massScale;
+
+      const hipY = footY - legH;
+      const shoulderY = hipY - torsoH;
+      const headY = shoulderY - headR - 3;
+
+      ctx.save();
+
+      // Muscle push glow around legs
+      if (state.forces.F_muscle > 1) {
+        const grad = ctx.createRadialGradient(cx, hipY + legH * 0.5, 4, cx, hipY + legH * 0.5, 34);
+        grad.addColorStop(0, 'rgba(168, 85, 247, 0.55)');
+        grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, hipY + legH * 0.5, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Air drag slipstream lines
+      if (Math.abs(state.forces.F_L) > 5) {
+        const dir = state.v > 0 ? 1 : -1;
+        const alpha = Math.min(0.65, Math.abs(state.forces.F_L) / 80);
+        ctx.strokeStyle = `rgba(251, 113, 133, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        for (const ox of [-22, 22]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + ox, shoulderY);
+          ctx.lineTo(cx + ox, shoulderY + dir * (16 + Math.min(20, Math.abs(state.v) * 2)));
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.fillStyle = '#38bdf8';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, hipY);
+      ctx.lineTo(cx - kneeOut, (hipY + footY) * 0.5);
+      ctx.lineTo(cx - 8, footY);
+      ctx.moveTo(cx + 5, hipY);
+      ctx.lineTo(cx + kneeOut, (hipY + footY) * 0.5);
+      ctx.lineTo(cx + 8, footY);
+      ctx.stroke();
+
+      // Torso
+      ctx.beginPath();
+      ctx.moveTo(cx, hipY);
+      ctx.lineTo(cx, shoulderY);
+      ctx.stroke();
+
+      // Arms (raise slightly when moving up or pushing)
+      const armLift = Math.max(-12, Math.min(18, state.v * 2.2));
+      ctx.beginPath();
+      ctx.moveTo(cx, shoulderY + 4);
+      ctx.lineTo(cx - 17 * massScale, shoulderY + 12 - armLift);
+      ctx.moveTo(cx, shoulderY + 4);
+      ctx.lineTo(cx + 17 * massScale, shoulderY + 12 - armLift);
+      ctx.stroke();
+
+      // Head
+      ctx.beginPath();
+      ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Center of mass dot
+      const comY = (hipY + shoulderY) * 0.5;
+      ctx.beginPath();
+      ctx.arc(cx, comY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = colors.total;
+      ctx.fill();
+
+      ctx.restore();
+      return { comX: cx, comY };
+    }
+
+    render(state, params, viewOptions) {
+      const ctx = this.ctx;
+      const W = this.width;
+      const H = this.height;
+      const colors = (root.TrampolinSim && root.TrampolinSim.COLORS) || {};
+      const opts = viewOptions || { showForces: true, showVelocity: true, showKeyPoints: true };
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Background subtle gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // World vertical range (meters, y = 0 at unloaded mat)
+      const yMin = -params.HFrame - 0.25;
+      const yMax = Math.max(4.0, params.h0 + 1.0, state.keyPoints.maxHeight + 0.7, state.y + 1.0);
+      const padTop = 34;
+      const padBottom = 28;
+      const plotH = H - padTop - padBottom;
+      const worldToY = (wy) => padTop + ((yMax - wy) / (yMax - yMin)) * plotH;
+
+      const cx = Math.round(W * 0.56);
+      const trampHalfW = Math.min(130, Math.max(85, W * 0.30));
+      const matHalfW = trampHalfW * 0.72;
+      const matRestY = worldToY(0);
+      const groundY = worldToY(-params.HFrame);
+      const jumperFootY = worldToY(state.y);
+      const matCenterY = state.inContact ? worldToY(-state.s) : matRestY;
+
+      // Ground strip
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(W, groundY);
+      ctx.stroke();
+
+      // Left meter ruler
+      const rulerX = 48;
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.fillStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.font = '11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      ctx.beginPath();
+      ctx.moveTo(rulerX, padTop);
+      ctx.lineTo(rulerX, groundY);
+      ctx.stroke();
+
+      const span = yMax - yMin;
+      const tickStep = span > 8 ? 2 : span > 4.5 ? 1 : 0.5;
+      const isGroundRef = params.refLevel === 'ground';
+      const displayMin = isGroundRef ? 0 : -params.HFrame;
+      const displayMax = isGroundRef ? yMax + params.HFrame : yMax;
+      const startTick = Math.ceil(displayMin / tickStep) * tickStep;
+      for (let displayM = startTick; displayM <= displayMax + 1e-9; displayM += tickStep) {
+        const wy = isGroundRef ? displayM - params.HFrame : displayM;
+        const py = worldToY(wy);
+        if (py < padTop - 4 || py > groundY + 2) continue;
+        const isZero = Math.abs(displayM) < 1e-6;
+        ctx.strokeStyle = isZero ? '#64748b' : '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(rulerX - 5, py);
+        ctx.lineTo(W - 12, py);
+        ctx.stroke();
+
+        ctx.fillStyle = isZero ? '#e2e8f0' : '#94a3b8';
+        ctx.fillText(`${fmt(displayM, tickStep < 1 ? 1 : 0)} m`, rulerX - 8, py);
+      }
+
+      // Label reference level
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+      ctx.font = '10px system-ui, -apple-system, sans-serif';
+      ctx.fillText(
+        params.refLevel === 'ground' ? 'h = 0 (Boden)' : 'y = 0 (Tuch)',
+        8,
+        params.refLevel === 'ground' ? groundY - 8 : matRestY - 8
+      );
+      ctx.restore();
+
+      // Key-point horizontal markers
+      if (opts.showKeyPoints) {
+        const markers = [
+          { wy: state.keyPoints.maxHeight, label: `h_max (${fmt(state.keyPoints.maxHeight, 2)} m)`, color: '#38bdf8', show: state.keyPoints.maxHeight > 0.05 },
+          { wy: 0, label: 'Tuch (y = 0)', color: '#94a3b8', show: true },
+          { wy: state.keyPoints.equilibriumY, label: `Gleichgewicht (v_max)`, color: '#22c55e', show: state.keyPoints.equilibriumY > -params.HFrame },
+          { wy: -state.keyPoints.maxDepth, label: `s_max (${fmt(state.keyPoints.maxDepth, 2)} m)`, color: '#f59e0b', show: state.keyPoints.maxDepth > 0.03 }
+        ];
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        for (const mk of markers) {
+          if (!mk.show) continue;
+          const py = worldToY(mk.wy);
+          if (py < padTop || py > groundY) continue;
+          ctx.strokeStyle = mk.color;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(rulerX + 2, py);
+          ctx.lineTo(W - 10, py);
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = mk.color;
+          ctx.fillText(mk.label, W - 12, py - 2);
+        }
+        ctx.restore();
+      }
+
+      // Trampoline Frame & Legs
+      const frameLeft = cx - trampHalfW;
+      const frameRight = cx + trampHalfW;
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(frameLeft + 8, matRestY + 2);
+      ctx.lineTo(frameLeft - 6, groundY);
+      ctx.moveTo(frameRight - 8, matRestY + 2);
+      ctx.lineTo(frameRight + 6, groundY);
+      ctx.stroke();
+
+      // Frame side caps
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(frameLeft, matRestY);
+      ctx.lineTo(frameLeft + 14, matRestY);
+      ctx.moveTo(frameRight - 14, matRestY);
+      ctx.lineTo(frameRight, matRestY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Coiled springs (left & right)
+      const matLeftX = cx - matHalfW;
+      const matRightX = cx + matHalfW;
+      const edgeDip = (matCenterY - matRestY) * 0.28;
+      const springColor = state.s > 0.01 ? '#fbbf24' : '#94a3b8';
+      this._drawSpring(ctx, frameLeft + 12, matRestY, matLeftX, matRestY + edgeDip, 6, 5, springColor);
+      this._drawSpring(ctx, frameRight - 12, matRestY, matRightX, matRestY + edgeDip, 6, 5, springColor);
+
+      // Parabolic Trampoline Mat
+      ctx.save();
+      ctx.strokeStyle = state.s > 0.01 ? '#f59e0b' : '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(matLeftX, matRestY + edgeDip);
+      // Quadratic curve passes through (cx, matCenterY) at t=0.5 when controlY = 2*matCenterY - edgeY
+      const ctrlY = 2 * matCenterY - (matRestY + edgeDip);
+      ctx.quadraticCurveTo(cx, ctrlY, matRightX, matRestY + edgeDip);
+      ctx.stroke();
+      ctx.restore();
+
+      // Jumper
+      const { comX, comY } = this._drawJumper(ctx, cx, jumperFootY, state, params, colors);
+
+      // Force & Velocity Vectors
+      const forceScale = (f) => {
+        if (Math.abs(f) < 1) return 0;
+        // Smooth readable length: linear for small forces, compressed for huge ones
+        const sign = f >= 0 ? -1 : 1; // positive upward = negative canvas Y
+        const mag = Math.min(115, 16 * Math.log1p(Math.abs(f) / 120));
+        return sign * mag;
+      };
+
+      if (opts.showForces) {
+        const f = state.forces;
+        this._drawArrow(ctx, comX - 18, comY, comX - 18, comY + forceScale(f.F_G), colors.F_G, 'F_G', -6);
+        if (f.F_spann > 1) {
+          this._drawArrow(ctx, comX + 18, comY, comX + 18, comY + forceScale(f.F_spann), colors.F_spann, 'F_Spann', 6);
+        }
+        if (Math.abs(f.F_L) > 2) {
+          this._drawArrow(ctx, comX - 30, comY, comX - 30, comY + forceScale(f.F_L), colors.F_L, 'F_L', -6);
+        }
+        if (Math.abs(f.F_damp) > 2) {
+          this._drawArrow(ctx, comX + 30, comY, comX + 30, comY + forceScale(f.F_damp), colors.F_damp, 'F_Dämpf', 6);
+        }
+        if (f.F_muscle > 1) {
+          this._drawArrow(ctx, comX + 42, comY, comX + 42, comY + forceScale(f.F_muscle), colors.F_muscle, 'F_Muskel', 6);
+        }
+        if (Math.abs(f.F_res) > 5) {
+          this._drawArrow(ctx, comX, comY, comX, comY + forceScale(f.F_res), colors.F_res, 'F_res', 6);
+        }
+      }
+
+      if (opts.showVelocity && Math.abs(state.v) > 0.05) {
+        const vLen = Math.max(-95, Math.min(95, -state.v * 8));
+        this._drawArrow(ctx, comX - 46, comY, comX - 46, comY + vLen, colors.velocity, `v (${fmt(state.v, 1)} m/s)`, -6);
+      }
+
+      // Floor-hit warning banner
+      if (state.hitFloor) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
+        const bw = Math.min(W - 24, 280);
+        const bx = (W - bw) * 0.5;
+        drawRoundRect(ctx, bx, 10, bw, 28, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚠ Bodenkontakt / Durchgeschlagen!', W * 0.5, 24);
+        ctx.restore();
+      }
+    }
+  }
+
+  const exported = { SceneRenderer };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  } else {
+    root.TrampolinSim = Object.assign(root.TrampolinSim || {}, exported);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+(function (root) {
+  'use strict';
+
+  function fmt(num, digits) {
+    return Number(num).toFixed(digits).replace('.', ',');
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === 'function') {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    const radius = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  class ChartView {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.mode = 'Et'; // 'Et' | 'Ey' | 'yv' | 'Fs'
+      this.maxSamples = 1800; // ~30s at 60 Hz
+      this.samples = [];
+      this.hoverX = null;
+      this.hoverY = null;
+      this.width = 400;
+      this.height = 240;
+      this.dpr = 1;
+
+      this._bindEvents();
+      this.resize();
+    }
+
+    _bindEvents() {
+      const updateFromClient = (clientX, clientY) => {
+        const rect = this.canvas.getBoundingClientRect();
+        this.hoverX = clientX - rect.left;
+        this.hoverY = clientY - rect.top;
+        this.render();
+      };
+      const clearHover = () => {
+        this.hoverX = null;
+        this.hoverY = null;
+        this.render();
+      };
+
+      this.canvas.addEventListener('mousemove', (e) => updateFromClient(e.clientX, e.clientY));
+      this.canvas.addEventListener('mouseleave', clearHover);
+
+      this.canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches.length > 0) {
+            updateFromClient(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+      this.canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches && e.touches.length > 0) {
+            e.preventDefault();
+            updateFromClient(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: false }
+      );
+      this.canvas.addEventListener('touchend', clearHover);
+      this.canvas.addEventListener('touchcancel', clearHover);
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      this.dpr = window.devicePixelRatio || 1;
+      this.width = Math.max(240, Math.floor(rect.width || 400));
+      this.height = Math.max(140, Math.floor(rect.height || 240));
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.render();
+    }
+
+    clear() {
+      this.samples = [];
+      this.render();
+    }
+
+    setMode(mode) {
+      this.mode = mode;
+      this.render();
+    }
+
+    push(state) {
+      const F_tuch = state.inContact ? state.forces.F_spann + state.forces.F_damp : 0;
+      this.samples.push({
+        t: state.t,
+        y: state.y,
+        v: state.v,
+        a: state.a,
+        s: state.s,
+        E_pot: state.E_pot,
+        E_kin: state.E_kin,
+        E_spann: state.E_spann,
+        E_therm_air: state.E_therm_air,
+        E_therm_mat: state.E_therm_mat,
+        E_chem: state.E_chem,
+        E_mech: state.E_mech,
+        E_balance: state.E_balance,
+        F_tuch
+      });
+      if (this.samples.length > this.maxSamples) {
+        this.samples.shift();
+      }
+    }
+
+    _niceBounds(minVal, maxVal) {
+      if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) return [0, 1];
+      if (Math.abs(maxVal - minVal) < 1e-6) {
+        const pad = Math.max(1, Math.abs(maxVal) * 0.2);
+        return [minVal - pad, maxVal + pad];
+      }
+      const pad = (maxVal - minVal) * 0.08;
+      return [minVal - pad, maxVal + pad];
+    }
+
+    _drawGrid(ctx, pad, plotW, plotH, xMin, xMax, yMin, yMax, xUnit, yUnit) {
+      ctx.save();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.font = '10px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+
+      const yTicks = 4;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= yTicks; i++) {
+        const frac = i / yTicks;
+        const val = yMin + (1 - frac) * (yMax - yMin);
+        const py = pad.top + frac * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+        const digits = Math.abs(yMax - yMin) < 10 ? 1 : 0;
+        ctx.fillText(fmt(val, digits), pad.left - 6, py);
+      }
+
+      const xTicks = 5;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i <= xTicks; i++) {
+        const frac = i / xTicks;
+        const val = xMin + frac * (xMax - xMin);
+        const px = pad.left + frac * plotW;
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+        const digits = Math.abs(xMax - xMin) < 10 ? 1 : 0;
+        ctx.fillText(fmt(val, digits), px, pad.top + plotH + 5);
+      }
+
+      // Zero line if inside y range
+      if (yMin < 0 && yMax > 0) {
+        const zy = pad.top + ((yMax - 0) / (yMax - yMin)) * plotH;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, zy);
+        ctx.lineTo(pad.left + plotW, zy);
+        ctx.stroke();
+      }
+
+      // Axes border
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      // Axis unit labels
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(yUnit, 6, pad.top - 4);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(xUnit, pad.left + plotW, this.height - 2);
+      ctx.restore();
+    }
+
+    _drawLegend(ctx, items, padLeft, topY) {
+      ctx.save();
+      ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      let x = padLeft + 44;
+      for (const item of items) {
+        if (x > this.width - 65) break;
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = item.dashed ? 1.5 : 2.5;
+        ctx.setLineDash(item.dashed ? [3, 3] : []);
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x + 12, topY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(item.label, x + 15, topY);
+        x += 18 + ctx.measureText(item.label).width + 8;
+      }
+      ctx.restore();
+    }
+
+    _drawSeries(ctx, points, xFn, yFn, color, dashed) {
+      if (points.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dashed ? 1.5 : 2;
+      ctx.setLineDash(dashed ? [4, 4] : []);
+      ctx.beginPath();
+      for (let i = 0; i < points.length; i++) {
+        const px = xFn(points[i]);
+        const py = yFn(points[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    render() {
+      const ctx = this.ctx;
+      const W = this.width;
+      const H = this.height;
+      const colors = (root.TrampolinSim && root.TrampolinSim.COLORS) || {};
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = { top: 24, right: 14, bottom: 28, left: 48 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      if (this.samples.length < 2) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Starte die Simulation, um Messkurven aufzuzeichnen.', W * 0.5, H * 0.5);
+        return;
+      }
+
+      const data = this.samples;
+      let xKey, xUnit, yUnit, series;
+
+      if (this.mode === 'Et') {
+        xKey = 't';
+        xUnit = 't [s]';
+        yUnit = 'E [J]';
+        series = [
+          { key: 'E_pot', label: 'E_pot', color: colors.pot },
+          { key: 'E_kin', label: 'E_kin', color: colors.kin },
+          { key: 'E_spann', label: 'E_sp', color: colors.spann },
+          { key: 'E_therm_air', label: 'Luft', color: colors.thermAir },
+          { key: 'E_therm_mat', label: 'Tuch', color: colors.thermMat },
+          { key: 'E_balance', label: 'Bilanz', color: colors.total, dashed: true }
+        ];
+        if (data[data.length - 1].E_chem > 0.5) {
+          series.push({ key: 'E_chem', label: 'E_chem', color: colors.chem });
+        }
+      } else if (this.mode === 'Ey') {
+        xKey = 'y';
+        xUnit = 'y [m]';
+        yUnit = 'E [J]';
+        series = [
+          { key: 'E_pot', label: 'E_pot', color: colors.pot },
+          { key: 'E_kin', label: 'E_kin', color: colors.kin },
+          { key: 'E_spann', label: 'E_sp', color: colors.spann },
+          { key: 'E_mech', label: 'E_mech', color: colors.total, dashed: true }
+        ];
+      } else if (this.mode === 'yv') {
+        xKey = 't';
+        xUnit = 't [s]';
+        yUnit = 'y [m] / v [m/s]';
+        series = [
+          { key: 'y', label: 'y [m]', color: colors.pot },
+          { key: 'v', label: 'v [m/s]', color: colors.velocity }
+        ];
+      } else {
+        // 'Fs'
+        xKey = 's';
+        xUnit = 's [m]';
+        yUnit = 'F_Tuch [N]';
+        series = [{ key: 'F_tuch', label: 'F_Tuch(s)', color: colors.spann }];
+      }
+
+      let xMin = Infinity, xMax = -Infinity;
+      let yMin = Infinity, yMax = -Infinity;
+      for (const pt of data) {
+        const xv = pt[xKey];
+        if (xv < xMin) xMin = xv;
+        if (xv > xMax) xMax = xv;
+        for (const s of series) {
+          const yv = pt[s.key];
+          if (yv < yMin) yMin = yv;
+          if (yv > yMax) yMax = yv;
+        }
+      }
+
+      if (this.mode === 'Et' || this.mode === 'Ey' || this.mode === 'Fs') {
+        if (yMin > 0) yMin = 0;
+      }
+      if (this.mode === 'Fs') {
+        xMin = 0;
+        if (xMax < 0.1) xMax = 1.0;
+        if (yMax < 10) yMax = 500;
+      }
+      if (xKey === 't' && xMax - xMin < 2) {
+        xMax = xMin + 2;
+      }
+
+      [yMin, yMax] = this._niceBounds(yMin, yMax);
+      if (Math.abs(xMax - xMin) < 1e-6) {
+        xMin -= 0.5;
+        xMax += 0.5;
+      }
+
+      const mapX = (v) => pad.left + ((v - xMin) / (xMax - xMin)) * plotW;
+      const mapY = (v) => pad.top + ((yMax - v) / (yMax - yMin)) * plotH;
+
+      this._drawGrid(ctx, pad, plotW, plotH, xMin, xMax, yMin, yMax, xUnit, yUnit);
+      this._drawLegend(ctx, series, pad.left, 11);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, plotW, plotH);
+      ctx.clip();
+      for (const s of series) {
+        this._drawSeries(ctx, data, (pt) => mapX(pt[xKey]), (pt) => mapY(pt[s.key]), s.color, s.dashed);
+      }
+      ctx.restore();
+
+      // Hover crosshair inspector
+      if (
+        this.hoverX !== null &&
+        this.hoverX >= pad.left &&
+        this.hoverX <= pad.left + plotW &&
+        this.hoverY >= pad.top &&
+        this.hoverY <= pad.top + plotH
+      ) {
+        const targetXVal = xMin + ((this.hoverX - pad.left) / plotW) * (xMax - xMin);
+        let best = data[0];
+        let bestDist = Infinity;
+        for (let i = 0; i < data.length; i++) {
+          const d = Math.abs(data[i][xKey] - targetXVal);
+          if (d < bestDist) {
+            bestDist = d;
+            best = data[i];
+          }
+        }
+
+        const cx = mapX(best[xKey]);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, pad.top);
+        ctx.lineTo(cx, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dots on series
+        for (const s of series) {
+          const cy = mapY(best[s.key]);
+          if (cy >= pad.top && cy <= pad.top + plotH) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+          }
+        }
+
+        // Tooltip box
+        const lines = [`${xKey} = ${fmt(best[xKey], 2)} ${xUnit.replace(/.*\[|\]/g, '')}`];
+        for (const s of series) {
+          const digits = this.mode === 'yv' ? 2 : 0;
+          lines.push(`${s.label}: ${fmt(best[s.key], digits)}`);
+        }
+
+        ctx.font = '11px system-ui, -apple-system, sans-serif';
+        let boxW = 0;
+        for (const line of lines) boxW = Math.max(boxW, ctx.measureText(line).width);
+        boxW += 16;
+        const boxH = lines.length * 14 + 10;
+        const bx = cx + 10 + boxW > pad.left + plotW ? cx - boxW - 10 : cx + 10;
+        const by = pad.top + 6;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, bx, by, boxW, boxH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i < lines.length; i++) {
+          ctx.fillStyle = i === 0 ? '#f8fafc' : series[i - 1].color;
+          ctx.fillText(lines[i], bx + 8, by + 6 + i * 14);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  const exported = { ChartView };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  } else {
+    root.TrampolinSim = Object.assign(root.TrampolinSim || {}, exported);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const { COLORS, DEFAULT_PARAMS, PRESETS, PARAM_META, TrampolinEngine, SceneRenderer, ChartView } =
+    window.TrampolinSim;
+
+  function fmt(num, digits) {
+    return Number(num).toFixed(digits).replace('.', ',');
+  }
+
+  // Application state
+  let currentPresetId = 'realistic';
+  let params = Object.assign({}, DEFAULT_PARAMS);
+  const engine = new TrampolinEngine(params);
+  const sceneRenderer = new SceneRenderer(document.getElementById('sceneCanvas'));
+  const chartView = new ChartView(document.getElementById('chartCanvas'));
+
+  let isRunning = false;
+  let simSpeed = 1.0;
+  let autoStop = false;
+  let manualPushHeld = false;
+  let barMode = 'single'; // 'single' | 'stacked'
+  let viewOptions = {
+    showForces: true,
+    showVelocity: true,
+    showKeyPoints: true
+  };
+
+  let lastTimestamp = null;
+  let sampleAccum = 0;
+
+  // DOM references
+  const presetBar = document.getElementById('presetBar');
+  const btnPlayPause = document.getElementById('btnPlayPause');
+  const btnStep = document.getElementById('btnStep');
+  const btnReset = document.getElementById('btnReset');
+  const speedSelect = document.getElementById('speedSelect');
+  const chkAutoStop = document.getElementById('chkAutoStop');
+
+  const phaseBadge = document.getElementById('phaseBadge');
+  const keyEventToast = document.getElementById('keyEventToast');
+  const keyEventTitle = document.getElementById('keyEventTitle');
+  const keyEventBody = document.getElementById('keyEventBody');
+  const btnContinueKey = document.getElementById('btnContinueKey');
+  const manualPushWrap = document.getElementById('manualPushWrap');
+  const btnManualPush = document.getElementById('btnManualPush');
+
+  const valT = document.getElementById('valT');
+  const valY = document.getElementById('valY');
+  const valV = document.getElementById('valV');
+  const valA = document.getElementById('valA');
+  const valS = document.getElementById('valS');
+  const valFres = document.getElementById('valFres');
+
+  const energySingleView = document.getElementById('energySingleView');
+  const energyStackedView = document.getElementById('energyStackedView');
+  const stackedTrack = document.getElementById('stackedTrack');
+  const stackedLegend = document.getElementById('stackedLegend');
+  const valBalance = document.getElementById('valBalance');
+  const formulaBox = document.getElementById('formulaBox');
+  const btnBarsSingle = document.getElementById('btnBarsSingle');
+  const btnBarsStacked = document.getElementById('btnBarsStacked');
+
+  const pushModeSelect = document.getElementById('pushModeSelect');
+  const refLevelSelect = document.getElementById('refLevelSelect');
+  const chkForces = document.getElementById('chkForces');
+  const chkVelocity = document.getElementById('chkVelocity');
+  const chkKeyPoints = document.getElementById('chkKeyPoints');
+
+  // Map of parameter UI controls
+  const paramControls = {};
+
+  function buildPresets() {
+    presetBar.innerHTML = '';
+    for (const preset of PRESETS) {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn' + (preset.id === currentPresetId ? ' active' : '');
+      btn.textContent = preset.name;
+      btn.title = preset.description;
+      btn.dataset.presetId = preset.id;
+      btn.addEventListener('click', () => applyPreset(preset.id));
+      presetBar.appendChild(btn);
+    }
+  }
+
+  function highlightActivePreset() {
+    for (const btn of presetBar.querySelectorAll('.preset-btn')) {
+      btn.classList.toggle('active', btn.dataset.presetId === currentPresetId);
+    }
+  }
+
+  function buildParameterControls() {
+    const groupContainers = {
+      basis: document.getElementById('groupBasis'),
+      aero: document.getElementById('groupAero'),
+      mat: document.getElementById('groupMat'),
+      env: document.getElementById('groupEnv'),
+      active: document.getElementById('groupActive')
+    };
+
+    for (const [key, meta] of Object.entries(PARAM_META)) {
+      const container = groupContainers[meta.group];
+      if (!container) continue;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'param-item';
+
+      const top = document.createElement('div');
+      top.className = 'param-top';
+
+      const label = document.createElement('label');
+      label.htmlFor = `num_${key}`;
+      label.innerHTML = `<span class="param-sym">${meta.symbol}</span>${meta.label}`;
+
+      const inputWrap = document.createElement('div');
+      inputWrap.className = 'param-input-wrap';
+
+      const numInput = document.createElement('input');
+      numInput.type = 'number';
+      numInput.id = `num_${key}`;
+      numInput.className = 'param-num';
+      numInput.min = meta.min;
+      numInput.max = meta.max;
+      numInput.step = meta.step;
+      numInput.value = params[key];
+
+      const unitSpan = document.createElement('span');
+      unitSpan.className = 'param-unit';
+      unitSpan.textContent = meta.unit;
+
+      inputWrap.appendChild(numInput);
+      inputWrap.appendChild(unitSpan);
+      top.appendChild(label);
+      top.appendChild(inputWrap);
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.className = 'param-slider';
+      slider.min = meta.min;
+      slider.max = meta.max;
+      slider.step = meta.step;
+      slider.value = params[key];
+
+      const onChange = (rawVal) => {
+        const parsed = parseFloat(rawVal);
+        if (!Number.isFinite(parsed)) return;
+        const clamped = Math.min(meta.max, Math.max(meta.min, parsed));
+        updateParam(key, clamped, true);
+      };
+
+      slider.addEventListener('input', () => onChange(slider.value));
+      numInput.addEventListener('change', () => onChange(numInput.value));
+
+      wrap.appendChild(top);
+      wrap.appendChild(slider);
+      container.appendChild(wrap);
+
+      paramControls[key] = { slider, numInput };
+    }
+  }
+
+  function syncControlsFromParams() {
+    for (const [key, ctrl] of Object.entries(paramControls)) {
+      ctrl.slider.value = params[key];
+      ctrl.numInput.value = params[key];
+    }
+    pushModeSelect.value = params.pushMode;
+    refLevelSelect.value = params.refLevel;
+    manualPushWrap.classList.toggle('hidden', params.pushMode !== 'manual');
+  }
+
+  function updateParam(key, value, userEdited) {
+    params[key] = value;
+    if (paramControls[key]) {
+      paramControls[key].slider.value = value;
+      paramControls[key].numInput.value = value;
+    }
+    if (userEdited) {
+      currentPresetId = null;
+      highlightActivePreset();
+    }
+
+    const meta = PARAM_META[key];
+    if (meta && meta.resetOnChange) {
+      resetSimulation();
+    } else {
+      const state = engine.setParams({ [key]: value });
+      renderAll(state);
+    }
+  }
+
+  function applyPreset(presetId) {
+    const preset = PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    currentPresetId = presetId;
+    params = Object.assign({}, DEFAULT_PARAMS, preset.params);
+    highlightActivePreset();
+    syncControlsFromParams();
+    resetSimulation();
+  }
+
+  function hideKeyToast() {
+    keyEventToast.classList.add('hidden');
+  }
+
+  function showKeyToast(ev) {
+    keyEventTitle.textContent = `⏸ ${ev.label}`;
+    keyEventBody.textContent = ev.explanation;
+    keyEventToast.classList.remove('hidden');
+  }
+
+  function setRunning(running) {
+    isRunning = running;
+    btnPlayPause.textContent = isRunning ? '⏸ Pause' : '▶ Start';
+    if (isRunning) {
+      hideKeyToast();
+      lastTimestamp = null;
+    }
+  }
+
+  function resetSimulation() {
+    setRunning(false);
+    hideKeyToast();
+    const state = engine.reset(params);
+    chartView.clear();
+    chartView.push(state);
+    sampleAccum = 0;
+    renderAll(state);
+  }
+
+  function updateEnergyUI(state) {
+    const items = [
+      { key: 'E_pot', label: 'E_pot (Lage)', value: state.E_pot, color: COLORS.pot },
+      { key: 'E_kin', label: 'E_kin (Bewegung)', value: state.E_kin, color: COLORS.kin },
+      { key: 'E_spann', label: 'E_spann (Tuch)', value: state.E_spann, color: COLORS.spann },
+      { key: 'E_therm_air', label: 'E_therm (Luft)', value: state.E_therm_air, color: COLORS.thermAir },
+      { key: 'E_therm_mat', label: 'E_therm (Tuch)', value: state.E_therm_mat, color: COLORS.thermMat }
+    ];
+
+    if (params.pushMode !== 'passive' || state.E_chem > 0.1) {
+      items.push({ key: 'E_chem', label: 'E_chem (Muskel)', value: state.E_chem, color: COLORS.chem });
+    }
+
+    const totalPos = Math.max(
+      1,
+      Math.abs(state.E_start) + state.E_chem,
+      items.reduce((acc, it) => acc + Math.max(0, it.value), 0)
+    );
+
+    if (barMode === 'single') {
+      energySingleView.innerHTML = items
+        .map((it) => {
+          const pct = (it.value / totalPos) * 100;
+          const widthPct = Math.min(100, Math.max(0, Math.abs(pct)));
+          return `
+            <div class="ebar-row">
+              <span class="ebar-label" style="color:${it.color}">${it.label}</span>
+              <div class="ebar-track">
+                <div class="ebar-fill" style="width:${widthPct.toFixed(1)}%;background:${it.color};opacity:${it.value < 0 ? 0.55 : 1}"></div>
+              </div>
+              <span class="ebar-val">${fmt(it.value, 0)} J (${fmt(pct, 0)}%)</span>
+            </div>`;
+        })
+        .join('');
+    } else {
+      const stackItems = items.filter((it) => it.key !== 'E_chem' && it.value > 0);
+      const sumStack = Math.max(1, stackItems.reduce((a, b) => a + b.value, 0));
+      stackedTrack.innerHTML = stackItems
+        .map((it) => {
+          const w = (it.value / sumStack) * 100;
+          return `<div class="stacked-seg" style="width:${w.toFixed(2)}%;background:${it.color}" title="${it.label}: ${fmt(it.value, 0)} J"></div>`;
+        })
+        .join('');
+      stackedLegend.innerHTML = items
+        .map(
+          (it) =>
+            `<span><span class="legend-dot" style="background:${it.color}"></span>${it.label}: <strong>${fmt(it.value, 0)} J</strong></span>`
+        )
+        .join('');
+    }
+
+    const driftPct = state.E_start > 1 ? ((state.E_balance - state.E_start) / state.E_start) * 100 : 0;
+    valBalance.textContent = `${fmt(state.E_balance, 1)} J (Start: ${fmt(state.E_start, 1)} J, Δ ${fmt(driftPct, 3)}%)`;
+  }
+
+  function updateFormulas(state) {
+    const p = params;
+    const mEff = state.inContact ? p.m + p.mMat : p.m;
+    const nlPart = p.k3 > 0 ? ` + ¼·${fmt(p.k3, 0)}·(${fmt(state.s, 2)})⁴` : '';
+    formulaBox.innerHTML = `
+      <div class="formula-line"><span style="color:${COLORS.pot}">E_pot = m·g·h</span><span>${fmt(p.m, 0)}·${fmt(p.g, 2)}·${fmt(state.h, 2)} = <b>${fmt(state.E_pot, 0)} J</b></span></div>
+      <div class="formula-line"><span style="color:${COLORS.kin}">E_kin = ½·m·v²</span><span>0,5·${fmt(mEff, 1)}·(${fmt(state.v, 2)})² = <b>${fmt(state.E_kin, 0)} J</b></span></div>
+      <div class="formula-line"><span style="color:${COLORS.spann}">E_sp = ½·D·s²${p.k3 > 0 ? '+¼k₃s⁴' : ''}</span><span>0,5·${fmt(p.D, 0)}·(${fmt(state.s, 2)})²${nlPart} = <b>${fmt(state.E_spann, 0)} J</b></span></div>
+      <div class="formula-line"><span style="color:${COLORS.F_L}">F_L = ½·c_w·ρ·A·v²</span><span>0,5·${fmt(p.cw, 2)}·${fmt(p.rho, 2)}·${fmt(p.A, 2)}·(${fmt(Math.abs(state.v), 2)})² = <b>${fmt(Math.abs(state.forces.F_L), 1)} N</b></span></div>
+    `;
+  }
+
+  function renderAll(state) {
+    sceneRenderer.render(state, params, viewOptions);
+    chartView.render();
+
+    phaseBadge.textContent = state.phase;
+    valT.textContent = `${fmt(state.t, 2)} s`;
+    valY.textContent = `${fmt(state.y, 2)} m`;
+    valV.textContent = `${fmt(state.v, 2)} m/s`;
+    valA.textContent = `${fmt(state.a, 2)} m/s²`;
+    valS.textContent = `${fmt(state.s, 2)} m`;
+    valFres.textContent = `${fmt(state.forces.F_res, 0)} N`;
+
+    updateEnergyUI(state);
+    updateFormulas(state);
+  }
+
+  function tick(timestamp) {
+    if (isRunning) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const realDt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+      const simDt = realDt * simSpeed;
+
+      const { state, keyEvent } = engine.step(simDt, {
+        manualPush: manualPushHeld,
+        stopOnKeyPoint: autoStop
+      });
+
+      sampleAccum += simDt;
+      if (sampleAccum >= 0.015 || keyEvent) {
+        chartView.push(state);
+        sampleAccum = 0;
+      }
+
+      renderAll(state);
+
+      if (keyEvent && autoStop) {
+        setRunning(false);
+        showKeyToast(keyEvent);
+      }
+    }
+    window.requestAnimationFrame(tick);
+  }
+
+  // Event bindings
+  btnPlayPause.addEventListener('click', () => setRunning(!isRunning));
+  btnReset.addEventListener('click', resetSimulation);
+  btnContinueKey.addEventListener('click', () => setRunning(true));
+
+  btnStep.addEventListener('click', () => {
+    setRunning(false);
+    hideKeyToast();
+    const { state, keyEvent } = engine.step(0.01, {
+      manualPush: manualPushHeld,
+      stopOnKeyPoint: false
+    });
+    chartView.push(state);
+    renderAll(state);
+    if (keyEvent) showKeyToast(keyEvent);
+  });
+
+  speedSelect.addEventListener('change', () => {
+    simSpeed = parseFloat(speedSelect.value) || 1.0;
+  });
+
+  chkAutoStop.addEventListener('change', () => {
+    autoStop = chkAutoStop.checked;
+  });
+
+  btnBarsSingle.addEventListener('click', () => {
+    barMode = 'single';
+    btnBarsSingle.classList.add('active');
+    btnBarsStacked.classList.remove('active');
+    energySingleView.classList.remove('hidden');
+    energyStackedView.classList.add('hidden');
+    updateEnergyUI(engine.getState());
+  });
+
+  btnBarsStacked.addEventListener('click', () => {
+    barMode = 'stacked';
+    btnBarsStacked.classList.add('active');
+    btnBarsSingle.classList.remove('active');
+    energyStackedView.classList.remove('hidden');
+    energySingleView.classList.add('hidden');
+    updateEnergyUI(engine.getState());
+  });
+
+  document.getElementById('chartTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    for (const b of document.querySelectorAll('#chartTabs .seg-btn')) {
+      b.classList.toggle('active', b === btn);
+    }
+    chartView.setMode(btn.dataset.mode);
+  });
+
+  pushModeSelect.addEventListener('change', () => {
+    params.pushMode = pushModeSelect.value;
+    manualPushWrap.classList.toggle('hidden', params.pushMode !== 'manual');
+    currentPresetId = null;
+    highlightActivePreset();
+    const state = engine.setParams({ pushMode: params.pushMode });
+    renderAll(state);
+  });
+
+  refLevelSelect.addEventListener('change', () => {
+    params.refLevel = refLevelSelect.value;
+    const state = engine.setParams({ refLevel: params.refLevel });
+    renderAll(state);
+  });
+
+  chkForces.addEventListener('change', () => {
+    viewOptions.showForces = chkForces.checked;
+    renderAll(engine.getState());
+  });
+  chkVelocity.addEventListener('change', () => {
+    viewOptions.showVelocity = chkVelocity.checked;
+    renderAll(engine.getState());
+  });
+  chkKeyPoints.addEventListener('change', () => {
+    viewOptions.showKeyPoints = chkKeyPoints.checked;
+    renderAll(engine.getState());
+  });
+
+  // Quick-select chips for rho and g
+  document.querySelectorAll('.chip-btn[data-set-param]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.setParam;
+      const val = parseFloat(btn.dataset.val);
+      updateParam(key, val, true);
+    });
+  });
+
+  // Manual push button & Spacebar
+  const setManualPush = (active) => {
+    manualPushHeld = active;
+    btnManualPush.classList.toggle('active', active);
+  };
+  btnManualPush.addEventListener('mousedown', () => setManualPush(true));
+  btnManualPush.addEventListener('mouseup', () => setManualPush(false));
+  btnManualPush.addEventListener('mouseleave', () => setManualPush(false));
+  btnManualPush.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    setManualPush(true);
+  });
+  btnManualPush.addEventListener('touchend', () => setManualPush(false));
+  btnManualPush.addEventListener('touchcancel', () => setManualPush(false));
+  window.addEventListener('blur', () => setManualPush(false));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space') return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    if (params.pushMode === 'manual') {
+      setManualPush(true);
+    } else if (!e.repeat) {
+      setRunning(!isRunning);
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && params.pushMode === 'manual') {
+      setManualPush(false);
+    }
+  });
+
+  const handleCanvasResize = () => {
+    sceneRenderer.resize();
+    chartView.resize();
+    renderAll(engine.getState());
+  };
+
+  window.addEventListener('resize', handleCanvasResize);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleCanvasResize);
+    const sceneWrap = document.querySelector('.scene-canvas-wrap');
+    const chartWrap = document.querySelector('.chart-canvas-wrap');
+    if (sceneWrap) ro.observe(sceneWrap);
+    if (chartWrap) ro.observe(chartWrap);
+  }
+
+  // Initialize
+  buildPresets();
+  buildParameterControls();
+  applyPreset('realistic');
+  window.requestAnimationFrame(tick);
+})();
+
+  </script>
+</body>
+</html>
